@@ -1,0 +1,35 @@
+{
+    "name": "fotohub/fotohub-php",
+    "description": "Official PHP SDK for the FOTOhub AI platform — image generation, video, music, chat, and more.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": ["fotohub", "ai", "image-generation", "video-generation", "api", "sdk"],
+    "homepage": "https://docs.fotohub.app",
+    "authors": [
+        {
+            "name": "FOTOhub",
+            "email": "dev@fotohub.app",
+            "homepage": "https://fotohub.app"
+        }
+    ],
+    "require": {
+        "php": ">=8.1",
+        "guzzlehttp/guzzle": "^7.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10.0",
+        "phpstan/phpstan": "^1.10"
+    },
+    "autoload": {
+        "psr-4": {
+            "FotoHub\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "FotoHub\\Tests\\": "tests/"
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
