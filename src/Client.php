@@ -760,6 +760,159 @@ class Client
     }
 
     // ─────────────────────────────────────────────────────────────────────────────
+    // 3D Generation
+    // ─────────────────────────────────────────────────────────────────────────────
+
+    /**
+     * Generate a 3D model from an image or text prompt.
+     *
+     * @param array{mode: string, model: string, image_base64?: string, prompt?: string, quality?: string, format?: string, options?: array} $options
+     * @return array<string, mixed> Generation result with id, url, status, billing
+     */
+    public function generate3D(array $options): array
+    {
+        return $this->request('POST', '/v1/ai/generate/3d', $options);
+    }
+
+    /**
+     * Check the status of a 3D generation job.
+     *
+     * @param string $jobId The generation ID returned from generate3D()
+     * @return array<string, mixed> Current status and result if completed
+     */
+    public function get3DStatus(string $jobId): array
+    {
+        return $this->request('GET', "/v1/ai/generate/3d/{$jobId}");
+    }
+
+    /**
+     * Wait for a 3D generation job to complete.
+     *
+     * @param string $jobId The generation ID
+     * @param int $timeout Maximum wait time in seconds (default: 120)
+     * @param int $interval Seconds between polls (default: 3)
+     * @return array<string, mixed> Completed result with url
+     *
+     * @throws \FotoHub\Exceptions\TimeoutException If job doesn't complete within timeout
+     * @throws \FotoHub\Exceptions\FotoHubException If job fails
+     */
+    public function waitFor3D(string $jobId, int $timeout = 120, int $interval = 3): array
+    {
+        $start = time();
+
+        while (true) {
+            $elapsed = time() - $start;
+            if ($elapsed >= $timeout) {
+                throw new \FotoHub\Exceptions\TimeoutException(
+                    "3D generation job {$jobId} timed out after {$timeout}s"
+                );
+            }
+
+            $result = $this->get3DStatus($jobId);
+            $status = $result['status'] ?? '';
+
+            if ($status === 'completed') {
+                return $result;
+            }
+
+            if ($status === 'failed') {
+                throw new \FotoHub\Exceptions\FotoHubException(
+                    "3D generation job {$jobId} failed"
+                );
+            }
+
+            sleep($interval);
+        }
+    }
+
+    /**
+     * List available 3D generation models.
+     *
+     * @return array<int, array<string, mixed>> Models with id, name, credits, speed, mode
+     */
+    public function list3DModels(): array
+    {
+        return $this->request('GET', '/v1/ai/generate/3d/models');
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────────
+    // Tier Management
+    // ─────────────────────────────────────────────────────────────────────────────
+
+    /**
+     * Get the full tier catalog with all available tiers.
+     *
+     * @return array<string, mixed> Tier catalog with PAYG and subscription tiers
+     */
+    public function getTierCatalog(): array
+    {
+        return $this->request('GET', '/v1/tiers/catalog');
+    }
+
+    /**
+     * Get the current user's tier, limits, and usage.
+     *
+     * @return array<string, mixed> Current tier info with rate limits and usage stats
+     */
+    public function getCurrentTier(): array
+    {
+        return $this->request('GET', '/v1/tiers/current');
+    }
+
+    /**
+     * Compare all tiers side-by-side.
+     *
+     * @return array<string, mixed> Comparison data with current tier indicator
+     */
+    public function compareTiers(): array
+    {
+        return $this->request('GET', '/v1/tiers/compare');
+    }
+
+    /**
+     * Subscribe to a tier (returns checkout URL).
+     *
+     * @param string $tierSlug Tier identifier (e.g., "sub-developer", "sub-startup")
+     * @return array{checkout_url: string} Checkout URL for payment
+     */
+    public function subscribeTier(string $tierSlug): array
+    {
+        return $this->request('POST', '/v1/tiers/subscribe', ['tier' => $tierSlug]);
+    }
+
+    /**
+     * Get the current wallet balance and spending info.
+     *
+     * @return array{balance: float, currency: string, lifetime_spend: float, auto_topup: bool}
+     */
+    public function getWallet(): array
+    {
+        return $this->request('GET', '/v1/tiers/wallet');
+    }
+
+    /**
+     * Top up wallet balance (returns payment session URL).
+     *
+     * @param float $amount Amount in PLN to add
+     * @return array{session_url: string} Payment session URL
+     */
+    public function topupWallet(float $amount): array
+    {
+        return $this->request('POST', '/v1/tiers/wallet/topup', ['amount' => $amount]);
+    }
+
+    /**
+     * Submit an enterprise tier application.
+     *
+     * @param array{company_name: string, contact_email: string, expected_usage: string, use_case: string, notes?: string} $application
+     * @return array{id: string, status: string} Application ID and status
+     */
+    public function applyEnterprise(array $application): array
+    {
+        return $this->request('POST', '/v1/tiers/enterprise/apply', $application);
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────────
     // Webhooks
     // ─────────────────────────────────────────────────────────────────────────────
 
